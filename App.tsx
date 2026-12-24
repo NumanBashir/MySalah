@@ -22,6 +22,7 @@ import { featureFlags } from "./src/constants/featureFlags";
 import { TEST_LOCATIONS } from "./src/constants/location";
 import { PrayerCalendar, useCalendarDay } from "./src/components/PrayerCalendar";
 import { prayerTimesForDay } from "./src/services/prayerTimes";
+import { DuaScreen } from "./src/components/DuaScreen";
 import { QiblaCompass } from "./src/components/QiblaCompass";
 import { usePrayerTimes } from "./src/hooks/usePrayerTimes";
 import { useQibla } from "./src/hooks/useQibla";
@@ -29,11 +30,12 @@ import { colors, radii, spacing, typography } from "./src/theme";
 import type { LocationSource, LocationStatus, PrayerName } from "./src/types";
 import { formatTime } from "./src/utils/date";
 
-type TabKey = "today" | "qibla" | "settings";
+type TabKey = "today" | "qibla" | "duas" | "settings";
 
 const tabs: Array<{ key: TabKey; label: string; symbol: string }> = [
   { key: "today", label: "Today", symbol: "T" },
   { key: "qibla", label: "Qibla", symbol: "Q" },
+  { key: "duas", label: "Duas", symbol: "D" },
   { key: "settings", label: "Settings", symbol: "S" },
 ];
 
@@ -120,6 +122,7 @@ export default function App() {
         <View style={styles.content}>
           {activeTab === "today" && <TodayScreen prayerState={prayerState} />}
           {activeTab === "qibla" && <QiblaScreen prayerState={prayerState} />}
+          {activeTab === "duas" && <DuaScreen />}
           {activeTab === "settings" && (
             <SettingsScreen prayerState={prayerState} />
           )}

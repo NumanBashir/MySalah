@@ -8,7 +8,7 @@
 - Feature flags live in `src/constants/featureFlags.ts` for hiding or showing test-only UI ✅
 - Widgets for countdown and next prayer
 - Bottom navbar, make it smaller or somehow more sleek, it fills a lot I feel, maybe add icons instead of letters
-- Make Qibla arrow and compass better looking, and more smooth change when turning, maybe have like one arrow direction that is set already and do not move, and then another arrow for the direction ones head is pointing
+- Make Qibla arrow and compass better looking, and more smooth change when turning, maybe have like one arrow direction that is set already and do not move, and then another arrow for the direction ones head is pointing ✅
 - Framer motion
 - UI/UX skill ✅
 - Make the app more nice with animations, gradients, and texture that will make it feel more professional
@@ -23,3 +23,4 @@
 - Go back and forth in time to see past or future Salah times (365 days before and 365 days after) ✅
 - Side menu that slides open
 - MyMasjid integration and find local masjids
+- Quran in the app

@@ -1,5 +1,5 @@
 export const featureFlags = {
   showQiblaDiagnostics: false,
-  showTestLocations: false,
+  showTestLocations: true,
   showTestNotificationButton: false,
 };

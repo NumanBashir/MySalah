@@ -101,6 +101,9 @@ Goal: deploy MySalah as a web app that can be added to the iPhone home screen.
 - Adhan sound for notification
 - Numan Bashir adhan sound
 - Completed: Web App shows a readable nearby city instead of raw coordinates when reverse geocoding is unavailable
+- Notification when prayer time goes in
+- Dua page (A page dedicated for different duas for every day life)
+- How to page (A page on how to perform salah, dua, tilawat, eid prayer, janaza prayer etc.)
 
 LATER
 Preview Environment (Pre-production)

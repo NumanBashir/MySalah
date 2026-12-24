@@ -85,6 +85,15 @@ function buildPrayerTimes(
   };
 }
 
+export function prayerTimesForDay(
+  day: Date,
+  location: { latitude: number; longitude: number; timeZone: string },
+  settings: AppSettings,
+) {
+  const { prayerTimes } = buildPrayerTimes(location.latitude, location.longitude, day, settings);
+  return getPrayerTimes(prayerTimes, location.timeZone);
+}
+
 export function calculatePrayerSchedule({
   date,
   latitude,

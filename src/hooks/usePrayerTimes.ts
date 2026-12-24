@@ -22,7 +22,7 @@ import type {
 import {
   formatCountdown,
   formatGregorianDate,
-  formatHijriDate,
+  getDateForTimeZone,
 } from '../utils/date';
 
 export function usePrayerTimes() {
@@ -265,10 +265,7 @@ export function usePrayerTimes() {
 
   return {
     countdown: formatCountdown(now, schedule.nextPrayerTime),
-    dates: {
-      hijri: formatHijriDate(now, location.timeZone),
-      gregorian: formatGregorianDate(now, location.timeZone),
-    },
+    today: getDateForTimeZone(now, location.timeZone),
     location,
     locationSource,
     locationStatus,

@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -20,6 +20,8 @@ import {
 import { VercelInsights } from "./src/components/VercelInsights";
 import { featureFlags } from "./src/constants/featureFlags";
 import { TEST_LOCATIONS } from "./src/constants/location";
+import { PrayerCalendar, useCalendarDay } from "./src/components/PrayerCalendar";
+import { prayerTimesForDay } from "./src/services/prayerTimes";
 import { usePrayerTimes } from "./src/hooks/usePrayerTimes";
 import { useQibla } from "./src/hooks/useQibla";
 import { colors, radii, spacing, typography } from "./src/theme";
@@ -131,24 +133,44 @@ export default function App() {
 type PrayerState = ReturnType<typeof usePrayerTimes>;
 
 function TodayScreen({ prayerState }: { prayerState: PrayerState }) {
-  const { countdown, dates, location, schedule, settings } = prayerState;
+  const { countdown, today, location, schedule, settings } = prayerState;
+  const calendar = useCalendarDay(today);
+  const { day, isToday } = calendar;
+  const times = useMemo(
+    () => isToday ? null : prayerTimesForDay(day, location, settings),
+    [day, isToday, location, settings],
+  );
+  const start = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <ScrollView
+      onTouchStart={({ nativeEvent: { touches } }) => {
+        start.current = touches.length === 1
+          ? { x: touches[0].pageX, y: touches[0].pageY }
+          : null;
+      }}
+      onTouchCancel={() => { start.current = null; }}
+      onTouchEnd={({ nativeEvent: { changedTouches } }) => {
+        const origin = start.current;
+        start.current = null;
+        if (!origin || !changedTouches.length) return;
+        const dx = changedTouches[0].pageX - origin.x;
+        const dy = changedTouches[0].pageY - origin.y;
+        if (Math.abs(dx) >= 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
+          calendar.step(dx < 0 ? 1 : -1);
+        }
+      }}
       contentContainerStyle={styles.screenContent}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
         <View style={styles.headerTextGroup}>
           <Text style={styles.location}>{location.label}</Text>
-          <View style={styles.dateStack}>
-            <Text style={styles.hijriDateText}>{dates.hijri}</Text>
-            <Text style={styles.dateText}>{dates.gregorian}</Text>
-          </View>
+          <PrayerCalendar calendar={calendar} />
         </View>
       </View>
 
-      <View style={styles.nextPrayerPanel}>
+      {isToday && <View style={styles.nextPrayerPanel}>
         <Text style={styles.eyebrow}>Next prayer</Text>
         <View style={styles.nextPrayerRow}>
           <View>
@@ -161,15 +183,15 @@ function TodayScreen({ prayerState }: { prayerState: PrayerState }) {
             {formatTime(schedule.nextPrayerTime, location.timeZone)}
           </Text>
         </View>
-      </View>
+      </View>}
 
       <View style={styles.prayerList}>
-        {schedule.prayerTimes.map((prayer) => (
+        {(times ?? schedule.prayerTimes).map((prayer) => (
           <PrayerTimeRow
             key={prayer.name}
             name={prayerLabels[prayer.name]}
             time={prayer.time}
-            isNext={prayer.name === schedule.activePrayerName}
+            isNext={isToday && prayer.name === schedule.activePrayerName}
           />
         ))}
       </View>
@@ -692,19 +714,6 @@ const styles = StyleSheet.create({
     fontSize: typography.heading,
     fontWeight: "700",
     lineHeight: 36,
-  },
-  dateText: {
-    color: colors.mutedText,
-    fontSize: typography.body,
-  },
-  dateStack: {
-    marginTop: spacing.sm,
-  },
-  hijriDateText: {
-    color: colors.accentDeep,
-    fontSize: typography.body,
-    fontWeight: "700",
-    marginBottom: spacing.xs,
   },
   locationAction: {
     alignItems: "center",

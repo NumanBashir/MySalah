@@ -47,12 +47,10 @@ export function QiblaCompass({ bearing, heading, accuracy }: Props) {
             <Image source={require('../../assets/kaaba.png')} style={s.kaaba} />
           </View>
         </View>
-        {heading !== null && (
-          <View style={s.axis}>
-            <View style={[s.blade, s.forward, aligned && s.facing]} />
-            <View style={[s.blade, s.tail]} />
-          </View>
-        )}
+        <View style={s.axis}>
+          <View style={[s.blade, s.forward, aligned && s.facing]} />
+          <View style={[s.blade, s.tail]} />
+        </View>
         <View style={s.hub} />
       </View>
       <Text style={s.guidance}>{guidance}</Text>

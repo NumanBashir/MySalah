@@ -1,9 +1,18 @@
 import { memo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { categories, findDuas, type Dua } from '../data/duas';
+import { defaults, limits, useDuaSizes } from '../hooks/useDuaSizes';
 import { colors, spacing, typography } from '../theme';
 
-function DuaReader({ dua, close }: { dua: Dua; close: () => void }) {
+function textSize(fontSize: number, ratio = 1.52) {
+  return { fontSize, lineHeight: Math.round(fontSize * ratio) };
+}
+
+function DuaReader({ dua, close, preferences }: {
+  dua: Dua; close: () => void; preferences: ReturnType<typeof useDuaSizes>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const { sizes, save, failed } = preferences;
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View style={s.overlay}>
@@ -11,26 +20,60 @@ function DuaReader({ dua, close }: { dua: Dua; close: () => void }) {
         <View style={s.sheet}>
           <View style={s.readerHeader}>
             <Text accessibilityRole="header" style={s.readerTitle}>{dua.title}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Text size"
+              accessibilityState={{ expanded: editing }}
+              onPress={() => setEditing(open => !open)} style={[s.close, editing && s.pressed]}>
+              <Text style={s.sizeButton}>Aa</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Close dua" onPress={close} style={s.close}>
               <Text style={s.cross}>×</Text>
             </Pressable>
           </View>
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={s.reading}>
+            {editing && (
+              <View style={s.controls}>
+                {(['arabic', 'text'] as const).map(field => {
+                  const label = field === 'arabic' ? 'Arabic' : 'Other text';
+                  const value = sizes[field];
+                  const { min, max, step } = limits[field];
+                  return (
+                    <View key={field} style={s.sizeRow}>
+                      <Text style={s.sizeLabel}>{label}</Text>
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${label} size`}
+                        disabled={value <= min} style={[s.close, value <= min && s.disabled]}
+                        onPress={() => save({ ...sizes, [field]: value - step })}>
+                        <Text style={s.sizeButton}>−</Text>
+                      </Pressable>
+                      <Text accessibilityLiveRegion="polite" style={s.sizeValue}>{value}</Text>
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${label} size`}
+                        disabled={value >= max} style={[s.close, value >= max && s.disabled]}
+                        onPress={() => save({ ...sizes, [field]: value + step })}>
+                        <Text style={s.sizeButton}>+</Text>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+                <Pressable accessibilityRole="button" style={s.reset} onPress={() => save(defaults)}>
+                  <Text style={s.link}>Reset sizes</Text>
+                </Pressable>
+                {failed && <Text accessibilityRole="alert">Could not save sizes on this device.</Text>}
+              </View>
+            )}
             <View style={s.arabicPanel}>
               <Text style={[s.caption, { color: colors.onAccentMuted }]}>Arabic</Text>
-              <Text selectable accessibilityLanguage="ar" style={s.arabic}>{dua.arabic}</Text>
+              <Text selectable accessibilityLanguage="ar" style={[s.arabic, textSize(sizes.arabic, 1.85)]}>{dua.arabic}</Text>
             </View>
             <View style={s.section}>
               <Text style={s.caption}>Pronunciation</Text>
-              <Text selectable style={s.pronunciation}>{dua.pronunciation}</Text>
+              <Text selectable style={[s.pronunciation, textSize(sizes.text + 2)]}>{dua.pronunciation}</Text>
             </View>
             <View style={s.section}>
               <Text style={s.caption}>English</Text>
-              <Text selectable accessibilityLanguage="en" style={s.translation}>{dua.english}</Text>
+              <Text selectable accessibilityLanguage="en" style={[s.translation, textSize(sizes.text)]}>{dua.english}</Text>
             </View>
             <View style={s.section}>
               <Text style={s.caption}>Dansk</Text>
-              <Text selectable accessibilityLanguage="da" style={s.translation}>{dua.danish}</Text>
+              <Text selectable accessibilityLanguage="da" style={[s.translation, textSize(sizes.text)]}>{dua.danish}</Text>
             </View>
             <Pressable accessibilityRole="link" onPress={() => Linking.openURL(dua.url)} style={s.source}>
               <Text style={s.link}>{dua.source} ↗</Text>
@@ -46,6 +89,7 @@ export const DuaScreen = memo(function DuaScreen() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [selected, setSelected] = useState<Dua | null>(null);
+  const preferences = useDuaSizes();
   const matches = findDuas(filter, query);
 
   return (
@@ -108,7 +152,7 @@ export const DuaScreen = memo(function DuaScreen() {
           </Pressable>
         </View>
       )}
-      {selected && <DuaReader dua={selected} close={() => setSelected(null)} />}
+      {selected && <DuaReader preferences={preferences} dua={selected} close={() => setSelected(null)} />}
     </ScrollView>
   );
 });
@@ -139,10 +183,17 @@ const s = StyleSheet.create({
   close: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
   cross: { fontSize: 26, color: colors.accentDeep },
   reading: { paddingHorizontal: 18, paddingBottom: 12 },
+  controls: { backgroundColor: colors.surfaceWarm, borderRadius: 14, paddingHorizontal: 12, marginBottom: 12 },
+  sizeRow: { flexDirection: 'row', alignItems: 'center' },
+  sizeLabel: { flex: 1, color: colors.text, fontWeight: '600' },
+  sizeValue: { minWidth: 30, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  sizeButton: { color: colors.accentDeep, fontSize: 19, fontWeight: '600' },
+  disabled: { opacity: 0.35 },
+  reset: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   arabicPanel: { backgroundColor: colors.accentDeep, borderRadius: 14, padding: 16, gap: 10 },
-  arabic: { writingDirection: 'rtl', textAlign: 'right', color: colors.onAccent, fontSize: 28, lineHeight: 52 },
+  arabic: { writingDirection: 'rtl', textAlign: 'right', color: colors.onAccent },
   section: { paddingVertical: 18, borderBottomWidth: 1, borderColor: colors.border, gap: 7 },
-  pronunciation: { fontSize: 19, lineHeight: 29, color: colors.accentDeep, fontWeight: '500' },
+  pronunciation: { color: colors.accentDeep, fontWeight: '500' },
   translation: { fontSize: 17, lineHeight: 26, color: colors.text },
   source: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   link: { fontSize: 14, color: colors.accentDeep, textDecorationLine: 'underline' },

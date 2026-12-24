@@ -1,3 +1,4 @@
+import { DuaAudio } from './DuaAudio';
 import { memo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { categories, findDuas, type Dua } from '../data/duas';
@@ -63,6 +64,7 @@ function DuaReader({ dua, close, preferences }: {
               <Text style={[s.caption, { color: colors.onAccentMuted }]}>Arabic</Text>
               <Text selectable accessibilityLanguage="ar" style={[s.arabic, textSize(sizes.arabic, 1.85)]}>{dua.arabic}</Text>
             </View>
+            {dua.audio && <DuaAudio key={dua.audio} src={dua.audio} title={dua.title} />}
             <View style={s.section}>
               <Text style={s.caption}>Pronunciation</Text>
               <Text selectable style={[s.pronunciation, textSize(sizes.text + 2)]}>{dua.pronunciation}</Text>

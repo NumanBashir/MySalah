@@ -1,5 +1,6 @@
 export type Dua = {
   title: string;
+  audio?: string;
   keywords: string;
   category: string;
   arabic: string;
@@ -17,6 +18,7 @@ const mosque = { source: 'Sahih Muslim 713a', url: 'https://sunnah.com/muslim:71
 export const duas: Dua[] = [
   {
     category: 'Daily', title: 'Waking up', keywords: 'morgen vågne vågner morning hverdag',
+    audio: '/audios/duas/waking-up-dua.m4a',
     arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ',
     pronunciation: 'Al-ḥamdu lillāhi alladhī aḥyānā baʿda mā amātanā, wa ilayhi n-nushūr.',
     english: 'All praise belongs to Allah, who gave us life after causing us to die. To Him we will be raised.',

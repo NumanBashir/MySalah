@@ -170,8 +170,19 @@ function TodayScreen({ prayerState }: { prayerState: PrayerState }) {
         </View>
       </View>
 
-      {isToday && <View style={styles.nextPrayerPanel}>
-        <Text style={styles.eyebrow}>Next prayer</Text>
+      <View style={styles.nextPrayerPanel}>
+        <View style={styles.prayerHeading}>
+          <Text style={styles.eyebrow}>Next prayer</Text>
+          {!isToday && (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={() => calendar.select(today)}
+            >
+              <Text style={styles.backToToday}>Back to today</Text>
+            </Pressable>
+          )}
+        </View>
         <View style={styles.nextPrayerRow}>
           <View>
             <Text style={styles.nextPrayerName}>
@@ -183,7 +194,7 @@ function TodayScreen({ prayerState }: { prayerState: PrayerState }) {
             {formatTime(schedule.nextPrayerTime, location.timeZone)}
           </Text>
         </View>
-      </View>}
+      </View>
 
       <View style={styles.prayerList}>
         {(times ?? schedule.prayerTimes).map((prayer) => (
@@ -734,10 +745,23 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   nextPrayerPanel: {
+    marginBottom: spacing.lg,
     backgroundColor: colors.accent,
     borderRadius: radii.lg,
-    marginBottom: spacing.lg,
     padding: spacing.lg,
+  },
+  prayerHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: spacing.xs,
+  },
+  backToToday: {
+    color: colors.onAccent,
+    fontSize: typography.small,
+    fontWeight: "700",
+    textDecorationLine: "underline",
   },
   eyebrow: {
     color: colors.onAccentMuted,

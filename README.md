@@ -23,7 +23,7 @@ npx serve -s dist        # Preview that build locally
 
 There is no automated `npm test` suite yet. Check these flows manually.
 
-- Swipe between days, pick a date in the calendar and return to today. Check that the countdown returns.
+- Swipe between days, pick a date in the calendar and return to today. Check that the live countdown keeps running and prayer rows stay aligned.
 - Change the Asr method and refresh to check that settings persist.
 - On a phone, open the HTTPS preview below to test location permissions, Qibla and launching from the home screen.
 

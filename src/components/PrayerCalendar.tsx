@@ -32,7 +32,7 @@ export function useCalendarDay(today: Date) {
 }
 
 export function PrayerCalendar({ calendar }: { calendar: ReturnType<typeof useCalendarDay> }) {
-  const { today, min, max, day, isToday, select, step } = calendar;
+  const { today, min, max, day, select, step } = calendar;
   const [month, setMonth] = useState<Date | null>(null);
   const first = month ?? new Date(day.getFullYear(), day.getMonth(), 1);
   const next = new Date(first.getFullYear(), first.getMonth() + 1, 1);
@@ -56,9 +56,6 @@ export function PrayerCalendar({ calendar }: { calendar: ReturnType<typeof useCa
         </Pressable>
         <Arrow label="Next day" disabled={day >= max} press={() => step(1)} />
       </View>
-      {!isToday && <Pressable accessibilityRole="button" style={styles.today} onPress={() => select(today)}>
-        <Text style={styles.bold}>Back to today</Text>
-      </Pressable>}
       {month && <Modal transparent animationType="fade" onRequestClose={() => setMonth(null)}>
         <View style={styles.overlay}>
           <Pressable accessibilityLabel="Dismiss calendar" style={StyleSheet.absoluteFill} onPress={() => setMonth(null)} />

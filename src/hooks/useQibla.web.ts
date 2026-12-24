@@ -1,6 +1,7 @@
 import { Coordinates, Qibla } from 'adhan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { smoothHeading } from '../utils/compass';
 import type { SavedLocation } from '../types';
 
 type OrientationPermission = 'prompt' | 'granted' | 'denied' | 'unsupported';
@@ -73,14 +74,14 @@ function getAccuracyLevel(event: WebDeviceOrientationEvent) {
 }
 
 function getHeadingValue(event: WebDeviceOrientationEvent) {
-  if (typeof event.webkitCompassHeading === 'number') {
+  if (typeof event.webkitCompassHeading === 'number' && Number.isFinite(event.webkitCompassHeading) && event.webkitCompassHeading >= 0 && (event.webkitCompassAccuracy ?? 0) >= 0) {
     return {
       source: 'true' as const,
-      value: event.webkitCompassHeading,
+      value: event.webkitCompassHeading + getOrientationAngle(),
     };
   }
 
-  if (typeof event.alpha === 'number') {
+  if (event.absolute && typeof event.alpha === 'number' && Number.isFinite(event.alpha)) {
     return {
       source: 'browser' as const,
       value: 360 - event.alpha + getOrientationAngle(),
@@ -125,7 +126,7 @@ function getHeadingStatusText({
     return 'Using browser orientation data. Keep the phone flat and compare once with a known Qibla direction.';
   }
 
-  return 'Keep the phone flat. The arrow updates as you rotate.';
+  return 'Hold your phone flat. Turn until the bronze arrow lines up with the green Qibla arrow.';
 }
 
 export function useQibla(location: SavedLocation) {
@@ -152,30 +153,64 @@ export function useQibla(location: SavedLocation) {
 
     removeListenersRef.current?.();
 
-    const handleOrientation = (event: Event) => {
-      const headingValue = getHeadingValue(event as WebDeviceOrientationEvent);
+    let displayed: number | null = null;
+    let target = 0;
+    let accuracy = 0;
+    let source: WebHeadingSource = null;
+    let frame: number | null = null;
+    let lastTime = 0;
+    let timeout: number | undefined;
 
-      if (!headingValue) {
-        setHeadingState((current) => ({
-          ...current,
-          error: 'Heading was missing from browser orientation data.',
-        }));
-        return;
+    function reset() {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      frame = null;
+      displayed = null;
+      window.clearTimeout(timeout);
+    }
+
+    function waitForCompass() {
+      reset();
+      setHeadingState({ ...initialHeadingState, permissionStatus: 'granted' });
+      if (!document.hidden) {
+        timeout = window.setTimeout(() => {
+          setHeadingState(current => ({ ...current, error: 'No absolute heading' }));
+        }, 4000);
       }
+    }
 
+    function animate(time: number) {
+      displayed = displayed === null ? target
+        : smoothHeading(displayed, target, Math.max(0, time - lastTime));
+      lastTime = time;
       setHeadingState({
-        accuracy: getAccuracyLevel(event as WebDeviceOrientationEvent),
-        error: null,
-        heading: normalizeDegrees(headingValue.value),
-        permissionStatus: 'granted',
-        source: headingValue.source,
+        accuracy, source, heading: displayed, permissionStatus: 'granted', error: null,
       });
+      frame = displayed === target ? null : window.requestAnimationFrame(animate);
+    }
+
+    const handleOrientation = (event: Event) => {
+      if (document.hidden) return;
+      const reading = getHeadingValue(event as WebDeviceOrientationEvent);
+      // Relative events can arrive alongside absolute readings on Android.
+      if (!reading) return;
+      window.clearTimeout(timeout);
+      target = normalizeDegrees(reading.value);
+      accuracy = getAccuracyLevel(event as WebDeviceOrientationEvent);
+      source = reading.source;
+      if (frame === null) {
+        lastTime = performance.now();
+        frame = window.requestAnimationFrame(animate);
+      }
     };
 
+    waitForCompass();
+    document.addEventListener('visibilitychange', waitForCompass);
     window.addEventListener('deviceorientation', handleOrientation, true);
     window.addEventListener('deviceorientationabsolute', handleOrientation, true);
 
     removeListenersRef.current = () => {
+      reset();
+      document.removeEventListener('visibilitychange', waitForCompass);
       window.removeEventListener('deviceorientation', handleOrientation, true);
       window.removeEventListener(
         'deviceorientationabsolute',
@@ -253,14 +288,8 @@ export function useQibla(location: SavedLocation) {
     };
   }, [startListening]);
 
-  const arrowRotation =
-    headingState.heading === null
-      ? qiblaAngle
-      : normalizeDegrees(qiblaAngle - headingState.heading);
-
   return {
     accuracy: headingState.accuracy,
-    arrowRotation,
     canRequestPermission: headingState.permissionStatus === 'prompt',
     heading: headingState.heading,
     headingSource: headingState.source,

@@ -22,6 +22,7 @@ import { featureFlags } from "./src/constants/featureFlags";
 import { TEST_LOCATIONS } from "./src/constants/location";
 import { PrayerCalendar, useCalendarDay } from "./src/components/PrayerCalendar";
 import { prayerTimesForDay } from "./src/services/prayerTimes";
+import { QiblaCompass } from "./src/components/QiblaCompass";
 import { usePrayerTimes } from "./src/hooks/usePrayerTimes";
 import { useQibla } from "./src/hooks/useQibla";
 import { colors, radii, spacing, typography } from "./src/theme";
@@ -297,23 +298,11 @@ function QiblaScreen({ prayerState }: { prayerState: PrayerState }) {
         <Text style={styles.screenSubtitle}>{location.label}</Text>
       </View>
 
-      <View style={styles.compass}>
-        <Text style={[styles.compassLabel, styles.compassNorth]}>N</Text>
-        <Text style={[styles.compassLabel, styles.compassEast]}>E</Text>
-        <Text style={[styles.compassLabel, styles.compassSouth]}>S</Text>
-        <Text style={[styles.compassLabel, styles.compassWest]}>W</Text>
-        <View style={styles.compassInner}>
-          <View
-            style={[
-              styles.qiblaArrow,
-              { transform: [{ rotate: `${qibla.arrowRotation}deg` }] },
-            ]}
-          />
-          <Text style={styles.qiblaDegrees}>
-            {Math.round(qibla.qiblaAngle)} deg to Qibla
-          </Text>
-        </View>
-      </View>
+      <QiblaCompass
+        bearing={qibla.qiblaAngle}
+        heading={qibla.heading}
+        accuracy={qibla.accuracy}
+      />
 
       {featureFlags.showQiblaDiagnostics && (
         <View style={styles.qiblaReadout}>
@@ -853,62 +842,6 @@ const styles = StyleSheet.create({
     color: colors.mutedText,
     fontSize: typography.body,
     marginTop: spacing.xs,
-  },
-  compass: {
-    alignItems: "center",
-    aspectRatio: 1,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 160,
-    borderWidth: 1,
-    justifyContent: "center",
-    maxWidth: 320,
-    position: "relative",
-    width: "100%",
-  },
-  compassInner: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    borderColor: colors.border,
-    borderRadius: 105,
-    borderWidth: 1,
-    height: 210,
-    justifyContent: "center",
-    width: 210,
-  },
-  compassLabel: {
-    color: colors.mutedText,
-    fontSize: typography.small,
-    fontWeight: "800",
-    position: "absolute",
-  },
-  compassNorth: {
-    top: spacing.lg,
-  },
-  compassEast: {
-    right: spacing.lg,
-  },
-  compassSouth: {
-    bottom: spacing.lg,
-  },
-  compassWest: {
-    left: spacing.lg,
-  },
-  qiblaArrow: {
-    borderBottomColor: colors.accent,
-    borderBottomWidth: 128,
-    borderLeftColor: "transparent",
-    borderLeftWidth: 20,
-    borderRightColor: "transparent",
-    borderRightWidth: 20,
-    height: 0,
-    width: 0,
-  },
-  qiblaDegrees: {
-    color: colors.mutedText,
-    fontSize: typography.small,
-    fontWeight: "700",
-    marginTop: spacing.md,
   },
   qiblaReadout: {
     alignSelf: "stretch",

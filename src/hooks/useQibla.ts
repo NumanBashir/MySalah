@@ -65,7 +65,7 @@ function getHeadingStatusText({
     return 'Compass accuracy is low. Keep the phone flat and move away from magnets or metal.';
   }
 
-  return 'Keep the phone flat. The arrow updates as you rotate.';
+  return 'Hold your phone flat. Turn until the bronze arrow lines up with the green Qibla arrow.';
 }
 
 export function useQibla(location: SavedLocation) {
@@ -152,14 +152,8 @@ export function useQibla(location: SavedLocation) {
     };
   }, []);
 
-  const arrowRotation =
-    headingState.heading === null
-      ? qiblaAngle
-      : normalizeDegrees(qiblaAngle - headingState.heading);
-
   return {
     accuracy: headingState.accuracy,
-    arrowRotation,
     canRequestPermission: false,
     heading: headingState.heading,
     headingSource: headingState.source,

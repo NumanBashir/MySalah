@@ -30,13 +30,14 @@ import { colors, radii, spacing, typography } from "./src/theme";
 import type { LocationSource, LocationStatus, PrayerName } from "./src/types";
 import { formatTime } from "./src/utils/date";
 
-type TabKey = "today" | "qibla" | "duas" | "settings";
+import { TabIcon, type TabKey } from "./src/components/TabIcon";
 
-const tabs: Array<{ key: TabKey; label: string; symbol: string }> = [
-  { key: "today", label: "Today", symbol: "T" },
-  { key: "qibla", label: "Qibla", symbol: "Q" },
-  { key: "duas", label: "Duas", symbol: "D" },
-  { key: "settings", label: "Settings", symbol: "S" },
+const tabMuted = "#69665E";
+const tabs: Array<{ key: TabKey; label: string }> = [
+  { key: "today", label: "Today" },
+  { key: "qibla", label: "Qibla" },
+  { key: "duas", label: "Duas" },
+  { key: "settings", label: "Settings" },
 ];
 
 const prayerLabels: Record<PrayerName, string> = {
@@ -661,18 +662,7 @@ function TabBar({
             onPress={() => onSelectTab(tab.key)}
             style={[styles.tabButton, isActive && styles.tabButtonActive]}
           >
-            <View
-              style={[styles.tabSymbol, isActive && styles.tabSymbolActive]}
-            >
-              <Text
-                style={[
-                  styles.tabSymbolText,
-                  isActive && styles.tabSymbolTextActive,
-                ]}
-              >
-                {tab.symbol}
-              </Text>
-            </View>
+            <TabIcon name={tab.key} color={isActive ? colors.accentDeep : tabMuted} />
             <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>
               {tab.label}
             </Text>
@@ -1110,53 +1100,32 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
-    borderWidth: 1,
+    borderTopColor: colors.border,
+    borderTopWidth: 1,
     flexDirection: "row",
-    gap: spacing.sm,
-    margin: spacing.md,
-    padding: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    gap: spacing.xs,
   },
   tabButton: {
     alignItems: "center",
-    borderRadius: radii.md,
+    justifyContent: "center",
+    borderRadius: 12,
     flex: 1,
-    gap: spacing.xs,
-    minHeight: 62,
-    paddingVertical: spacing.sm,
+    gap: 3,
+    minHeight: 52,
+    paddingVertical: spacing.xs,
   },
   tabButtonActive: {
     backgroundColor: colors.accentSoft,
   },
-  tabSymbol: {
-    alignItems: "center",
-    backgroundColor: colors.background,
-    borderColor: colors.border,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    height: 28,
-    justifyContent: "center",
-    width: 28,
-  },
-  tabSymbolActive: {
-    backgroundColor: colors.accent,
-    borderColor: colors.accent,
-  },
-  tabSymbolText: {
-    color: colors.mutedText,
-    fontSize: typography.small,
-    fontWeight: "800",
-  },
-  tabSymbolTextActive: {
-    color: colors.onAccent,
-  },
   tabLabel: {
-    color: colors.mutedText,
+    color: tabMuted,
     fontSize: typography.small,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   tabLabelActive: {
     color: colors.accentDeep,
+    fontWeight: "700",
   },
 });

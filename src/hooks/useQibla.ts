@@ -65,7 +65,7 @@ function getHeadingStatusText({
     return 'Compass accuracy is low. Keep the phone flat and move away from magnets or metal.';
   }
 
-  return 'Hold your phone flat. Turn until the bronze arrow lines up with the green Qibla arrow.';
+  return 'Hold your phone flat. Turn until the Kaaba icon is at the top, in line with the arrow.';
 }
 
 export function useQibla(location: SavedLocation) {

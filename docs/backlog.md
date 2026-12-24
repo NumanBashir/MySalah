@@ -24,3 +24,5 @@
 - Side menu that slides open
 - MyMasjid integration and find local masjids
 - Quran in the app
+- Dua favoritter
+- Dua lydafspilning (få en til at optage sin steme)

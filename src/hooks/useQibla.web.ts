@@ -126,7 +126,7 @@ function getHeadingStatusText({
     return 'Using browser orientation data. Keep the phone flat and compare once with a known Qibla direction.';
   }
 
-  return 'Hold your phone flat. Turn until the bronze arrow lines up with the green Qibla arrow.';
+  return 'Hold your phone flat. Turn until the Kaaba icon is at the top, in line with the arrow.';
 }
 
 export function useQibla(location: SavedLocation) {

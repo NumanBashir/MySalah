@@ -18,3 +18,4 @@
 - Notification when prayer time goes in
 - Dua page (A page dedicated for different duas for every day life)
 - How to page (A page on how to perform salah, dua, tilawat, eid prayer, janaza prayer etc.)
+- Go back and forth in time to see past or future Salah times (365 days before and 365 days after)

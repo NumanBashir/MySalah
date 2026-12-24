@@ -1,3 +1,5 @@
+export const arabicFont = "MySalahNaskh";
+
 export const colors = {
   accent: "#557568",
   accentDeep: "#2F5045",

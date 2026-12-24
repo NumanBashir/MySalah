@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { categories, findDuas, type Dua } from '../data/duas';
 import { defaults, limits, useDuaSizes } from '../hooks/useDuaSizes';
-import { colors, spacing, typography } from '../theme';
+import { arabicFont, colors, spacing, typography } from '../theme';
 
 function textSize(fontSize: number, ratio = 1.52) {
   return { fontSize, lineHeight: Math.round(fontSize * ratio) };
@@ -161,7 +161,7 @@ const s = StyleSheet.create({
   page: { width: '100%', maxWidth: 660, alignSelf: 'center', padding: spacing.lg, paddingBottom: spacing.xl },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   title: { color: colors.text, fontSize: typography.title, fontWeight: '800' },
-  script: { color: colors.accent, fontSize: 28 },
+  script: { fontFamily: arabicFont, color: colors.accent, fontSize: 28 },
   search: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, flexDirection: 'row', alignItems: 'center' },
   input: { flex: 1, padding: 12, minHeight: 48, color: colors.text, fontSize: 16 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
   disabled: { opacity: 0.35 },
   reset: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
   arabicPanel: { backgroundColor: colors.accentDeep, borderRadius: 14, padding: 16, gap: 10 },
-  arabic: { writingDirection: 'rtl', textAlign: 'right', color: colors.onAccent },
+  arabic: { fontFamily: arabicFont, writingDirection: 'rtl', textAlign: 'right', color: colors.onAccent },
   section: { paddingVertical: 18, borderBottomWidth: 1, borderColor: colors.border, gap: 7 },
   pronunciation: { color: colors.accentDeep, fontWeight: '500' },
   translation: { fontSize: 17, lineHeight: 26, color: colors.text },

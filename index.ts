@@ -9,6 +9,9 @@ if (typeof document !== 'undefined') {
     font-family: "${arabicFont}";
     src: url("/fonts/NotoNaskhArabic-Medium.ttf") format("truetype");
     font-display: swap;
+  }
+  @media (display-mode: standalone) {
+    #mysalah-tab-bar { margin-bottom: 12px; }
   }`;
   document.head.appendChild(style);
 }

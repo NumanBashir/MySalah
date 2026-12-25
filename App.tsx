@@ -650,7 +650,7 @@ function TabBar({
   onSelectTab: (tab: TabKey) => void;
 }) {
   return (
-    <View style={styles.tabBar}>
+    <View nativeID="mysalah-tab-bar" style={styles.tabBar}>
       {tabs.map((tab) => {
         const isActive = tab.key === activeTab;
 
